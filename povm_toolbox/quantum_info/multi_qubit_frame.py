@@ -198,16 +198,24 @@ class MultiQubitFrame(BaseFrame[int]):
         )
 
     @classmethod
+    @classmethod
     def from_vectors(cls, frame_vectors: np.ndarray) -> Self:
-        r"""Initialize a frame from non-normalized bloch vectors :math:`|\psi \rangle`.
+        """Initialize a frame from non-normalized bloch vectors :math:`|\\psi \\rangle`.
 
         Args:
-            frame_vectors: list of vectors :math:`|\psi \rangle`. The length of the list corresponds to
-                the number of operators of the frame. Each vector is of shape :math:`(\mathrm{dim},)` where :math:`\mathrm{dim}`
+            frame_vectors: list of vectors :math:`|\\psi \\rangle`. The length of the list corresponds to
+                the number of operators of the frame. Each vector is of shape :math:`(\\mathrm{dim},)` where :math:`\\mathrm{dim}`
                 is the :attr:`.dimension` of the Hilbert space on which the frame acts. The resulting frame
-                operators :math:`\Pi = |\psi \rangle \langle \psi|` are of shape :math:`(\mathrm{dim}, \mathrm{dim})` as expected.
+                operators :math:`\\Pi = |\\psi \\rangle \\langle \\psi|` are of shape :math:`(\\mathrm{dim}, \\mathrm{dim})` as expected.
 
         Returns:
             The frame corresponding to the vectors.
         """
-        return cls([Operator(np.outer(vec, vec.conj())) for vec in frame_vectors])
+        list_operators = []
+        for vector in frame_vectors:
+            # Compute the projector |ψ⟩⟨ψ|
+            projector = np.outer(vector, np.conj(vector))
+            # Convert to Operator and add to list
+            list_operators.append(Operator(projector))
+    
+        return cls(list_operators)
