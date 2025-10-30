@@ -122,9 +122,9 @@ class MultiQubitDUAL(MultiQubitFrame, BaseDUAL):
         raise NotImplementedError(f"Not implemented for {type(frame)}")
 
     @classmethod
-    def build_dual_from_frame(
-        cls, frame: BaseFrame, alphas: tuple[float, ...] | None = None
-    ) -> MultiQubitDUAL:
+    @classmethod
+    def build_dual_from_frame(cls, frame: BaseFrame, alphas: (tuple[float, ...] |
+        None)=None) ->MultiQubitDUAL:
         """Construct a dual frame to another frame.
 
         Args:
@@ -133,4 +133,5 @@ class MultiQubitDUAL(MultiQubitFrame, BaseDUAL):
         Returns:
             A multi-qubit dual frame to the supplied ``frame``.
         """
-        return cls(cls._build_dual_operators(frame, alphas))
+        dual_operators = cls._build_dual_operators(frame, alphas)
+        return cls(operators=dual_operators)
