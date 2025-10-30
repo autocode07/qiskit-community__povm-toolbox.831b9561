@@ -93,9 +93,8 @@ class ProductDUAL(ProductFrame[MultiQubitDUAL], BaseDUAL):
                 self[sub_system].optimize(frame=frame[sub_system], alphas=tuple(marg_prob))
 
     @classmethod
-    def build_dual_from_frame(
-        cls, frame: BaseFrame, alphas: tuple[tuple[float, ...] | None, ...] | None = None
-    ) -> ProductDUAL:
+    @classmethod
+    def build_dual_from_frame(cls, frame: BaseFrame, alphas: tuple[tuple[float, ...] | None, ...] | None = None) -> ProductDUAL:
         """Construct a dual frame to another frame.
 
         Args:
@@ -104,18 +103,17 @@ class ProductDUAL(ProductFrame[MultiQubitDUAL], BaseDUAL):
         Returns:
             A product dual frame to the supplied ``frame``.
         """
-        dual_operators = {}
-        if isinstance(frame, ProductFrame):
-            if alphas is None:
-                alphas = len(frame.sub_systems) * (None,)
-            elif len(alphas) != len(frame.sub_systems):
-                raise ValueError(
-                    f"The number of sets of alpha-parameters ({len(alphas)}) does not match"
-                    f" the number of sub-systems ({len(frame.sub_systems)})."
-                )
-            for sub_system, sub_alphas in zip(frame.sub_systems, alphas):
-                dual_operators[sub_system] = MultiQubitDUAL.build_dual_from_frame(
-                    frame[sub_system], sub_alphas
-                )
-            return cls(dual_operators)
-        raise NotImplementedError
+        if not isinstance(frame, ProductFrame):
+            raise NotImplementedError("build_dual_from_frame requires a ProductFrame")
+    
+        dual_frames = {}
+    
+        if alphas is None:
+            alphas = tuple([None] * len(frame.sub_systems))
+    
+        for i, sub_system in enumerate(frame.sub_systems):
+            sub_frame = frame[sub_system]
+            sub_alphas = alphas[i] if alphas else None
+            dual_frames[sub_system] = MultiQubitDUAL.build_dual_from_frame(sub_frame, sub_alphas)
+    
+        return cls(dual_frames)
