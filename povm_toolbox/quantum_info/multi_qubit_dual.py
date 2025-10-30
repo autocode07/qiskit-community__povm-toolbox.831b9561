@@ -78,9 +78,8 @@ class MultiQubitDUAL(MultiQubitFrame, BaseDUAL):
             self.operators = self._build_dual_operators(frame, alphas)
 
     @staticmethod
-    def _build_dual_operators(
-        frame: BaseFrame, alphas: tuple[float, ...] | None = None
-    ) -> list[Operator]:
+    @staticmethod
+    def _build_dual_operators(frame: BaseFrame, alphas: tuple[float, ...] | None = None) -> list[Operator]:
         """Construct dual operators of a frame.
 
         Args:
