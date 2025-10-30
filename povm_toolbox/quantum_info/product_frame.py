@@ -226,31 +226,6 @@ class ProductFrame(BaseFrame[tuple[int, ...]], Generic[T]):
             for j, (idx, povm) in enumerate(self._povms.items()):
                 # Extract the local Pauli term on the qubit indices of this local POVM.
                 sublabel = "".join(label[-(i + 1)] for i in idx)
-                # Try to obtain the coefficient of the local POVM for this local Pauli term.
-                try:
-                    coeff = povm.pauli_operators[frame_op_idx[j]][sublabel]
-                except KeyError:
-                    # If it does not exist, the current summand becomes 0 because it would be
-                    # multiplied by 0.
-                    summand = 0.0
-                    # In this case we can break the iteration over the remaining local POVMs.
-                    break
-                except IndexError as exc:
-                    if len(frame_op_idx) <= j:
-                        raise IndexError(
-                            f"The outcome label {frame_op_idx} does not match the expected shape. It is"
-                            f" supposed to contain {len(self._povms)} integers, but has {len(frame_op_idx)}."
-                        ) from exc
-                    if povm.n_operators <= frame_op_idx[j]:
-                        raise IndexError(
-                            f"Outcome index '{frame_op_idx[j]}' is out of range for the local POVM"
-                            f" acting on subsystems {idx}. This POVM has {povm.n_operators} outcomes."
-                        ) from exc
-                    raise exc
-                else:
-                    # If the label does exist, we multiply the coefficient into our summand.
-                    # The factor 2*N_qubit comes from Tr[(P_1...P_N)^2] = 2*N.
-                    summand *= coeff * 2 * povm.n_subsystems
 
             # Once we have finished computing our summand, we add it into ``p_init``.
             p_idx += summand
