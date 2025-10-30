@@ -25,7 +25,7 @@ from __future__ import annotations
 import numpy as np
 
 
-def matrix_to_double_ket(op_matrix: np.ndarray) -> np.ndarray:
+def matrix_to_double_ket(op_matrix: np.ndarray) ->np.ndarray:
     """Return the double-ket representation of an operator.
 
     Args:
@@ -34,9 +34,8 @@ def matrix_to_double_ket(op_matrix: np.ndarray) -> np.ndarray:
     Returns:
         The double-ket representation of the operator ``op``.
     """
-    return op_matrix.ravel(
-        order="F"
-    )  # order='F' option to stack the columns instead of the (by default) rows
+    """TODO: Implement this function"""
+    pass
 
 
 def double_ket_to_matrix(op_ket: np.ndarray) -> np.ndarray:

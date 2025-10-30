@@ -20,9 +20,9 @@ from .povm_metadata import POVMMetadata
 
 
 @dataclass(repr=False)
+@dataclass(repr=False)
 class RPMMetadata(POVMMetadata):
     """A metadata container for randomized projective measurements (RPM) POVM sampling results."""
-
     pvm_keys: np.ndarray
     """The keys which associate a specific result sample with the corresponding RPM parameters.
 

@@ -24,10 +24,8 @@ from ..povm_implementation import POVMImplementation
 @dataclass
 class POVMMetadata:
     """The bare metadata container for POVM sampling results."""
-
     povm_implementation: POVMImplementation
     """The POVM implementation which produced the results to which this metadata belongs."""
-
     composed_circuit: QuantumCircuit
     """The quantum circuit which produced the results to which this metadata belongs.
 
@@ -45,14 +43,7 @@ class POVMMetadata:
         object returned by the :meth:`.POVMSampler.run` method. The redefinition
         here avoids this.
         """
-        lst_fields = []
-        for field in dataclasses.fields(self):
-            f_name = field.name
-            f_val = getattr(self, field.name)
-            if isinstance(f_val, np.ndarray):
-                f_val = f'np.ndarray<{",".join(map(str, f_val.shape))}>'
-            elif isinstance(f_val, QuantumCircuit):
-                f_val = f_val.__repr__()
-            lst_fields.append((f_name, f_val))
-        f_repr = ", ".join(f"{name}={value}" for name, value in lst_fields)
-        return f"{self.__class__.__name__}({f_repr})"
+        return (
+            f"POVMMetadata(povm_implementation={self.povm_implementation!r}, "
+            f"composed_circuit={self.composed_circuit.__class__.__name__}(...))"
+        )
