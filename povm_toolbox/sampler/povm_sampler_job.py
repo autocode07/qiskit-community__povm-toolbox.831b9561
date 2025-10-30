@@ -64,8 +64,6 @@ class POVMSamplerJob(BasePrimitiveJob[POVMPubResult, JobStatus]):
                 f" {len(self.metadata)})."
             )
 
-        povm_pub_results = []
-
         for pub_result, povm_metadata in zip(raw_results, self.metadata):
             povm_pub_results.append(
                 POVMPubResult(
