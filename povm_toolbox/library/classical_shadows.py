@@ -20,18 +20,11 @@ from .locally_biased_classical_shadows import LocallyBiasedClassicalShadows
 class ClassicalShadows(LocallyBiasedClassicalShadows):
     """A classical shadows POVM."""
 
-    def __init__(
-        self,
-        n_qubit: int,
-        shot_batch_size: int = 1,
-    ):
+    def __init__(self, n_qubit: int, shot_batch_size: int=1):
         """Construct a classical shadow POVM.
 
         TODO: The same as above, but also hard-coding the biases to be equally distributed.
         """
-        bias = 1.0 / 3.0 * np.ones(3)
-        super().__init__(
-            n_qubit=n_qubit,
-            bias=bias,
-            shot_batch_size=shot_batch_size,
-        )
+        # Create equally distributed biases: 1/3 probability for each of the 3 bases per qubit
+        biases = np.ones((n_qubit, 3)) / 3
+        super().__init__(n_qubit=n_qubit, biases=biases, shot_batch_size=shot_batch_size)
