@@ -77,50 +77,6 @@ class MultiQubitDUAL(MultiQubitFrame, BaseDUAL):
         elif (alphas := options.get("alphas", None)) is not None:
             self.operators = self._build_dual_operators(frame, alphas)
 
-    @staticmethod
-    def _build_dual_operators(
-        frame: BaseFrame, alphas: tuple[float, ...] | None = None
-    ) -> list[Operator]:
-        """Construct dual operators of a frame.
-
-        Args:
-            frame: The primal frame from which we will build dual operators.
-
-        Returns:
-            A list of dual operators to the ``frame`` operators.
-        """
-        if isinstance(frame, MultiQubitFrame):
-            # Set default values for alphas if none is provided.
-            if alphas is None:
-                alphas = tuple(np.trace(frame_op.data) for frame_op in frame.operators)
-            # Check that the number of alpha-parameters match the number of operators
-            # forming the ``frame``.
-            elif len(alphas) != frame.n_operators:
-                raise ValueError(
-                    f"The number of alpha-parameters should be equal to the number of"
-                    f" operators in the frame ({frame.n_operators}). Here, {len(alphas)}"
-                    " parameters were provided."
-                )
-
-            # Set the weighting matrix according to the alpha-parameters
-            diag_trace = np.diag([1.0 / alpha for alpha in alphas])
-            # Compute the weighed frame super-operator.
-            superop = frame @ diag_trace @ np.conj(frame).T
-
-            # Solve the linear system to find the dual operators.
-            dual_operators_array = np.linalg.solve(
-                superop,
-                frame @ diag_trace,
-            )
-            # Convert dual operators from double-ket to operator representation.
-            dual_operators = [Operator(double_ket_to_matrix(op)) for op in dual_operators_array.T]
-
-            return dual_operators
-
-        # We could build a ``MultiQubitDUAL`` instance (i.e. joint dual frame) that
-        # is a dual frame to a ``ProductFrame``, but we have not implemented this yet.
-        raise NotImplementedError(f"Not implemented for {type(frame)}")
-
     @classmethod
     def build_dual_from_frame(
         cls, frame: BaseFrame, alphas: tuple[float, ...] | None = None
