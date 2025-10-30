@@ -267,44 +267,43 @@ class RandomizedProjectiveMeasurements(POVMImplementation[RPMMetadata]):
         data_bin = data_bin_cls(**{self.classical_register_name: bit_array})
         return data_bin
 
-    def _counter(
-        self,
-        bit_array: BitArray,
-        povm_metadata: RPMMetadata,
-        loc: int | tuple[int, ...] | None = None,
-    ) -> Counter:
+    def _counter(self, bit_array: BitArray, povm_metadata: RPMMetadata, loc: (
+        int | tuple[int, ...] | None)=None) ->Counter:
         """TODO."""
-        # povm_metadata.pvm_keys.shape is (*pv.shape, num_batches, n_qubit)
-        # loc is assumed to have a length of at most pv.ndim = len(pv.shape)
-
-        try:
-            pvm_keys = povm_metadata.pvm_keys if loc is None else povm_metadata.pvm_keys[loc]
-        except KeyError as exc:
-            raise KeyError(
-                "The metadata of povm sampler result associated with a "
-                "RandomizedPMs POVM should specify a list of pvm keys, "
-                "but none were found."
-            ) from exc
-        if pvm_keys.shape != (bit_array.num_shots // self.shot_batch_size, self.n_qubit):
-            raise ValueError(
-                "Either the shape of the `BitArray` is not compatible with the"
-                " shape of the PVM keys stored in the metadata, or the `loc`"
-                " argument is not valid."
-            )
-
-        # TODO : improve performance. Currently we loop over all shots and get the
-        # outcome label each time. There's probably a way to group equivalent outcomes
-        # earlier or do it in a smarter way.
-
-        povm_outcomes = []
-        for i, raw_bitstring in enumerate(bit_array.get_bitstrings(loc)):
-            povm_outcomes.append(
-                self._get_outcome_label(
-                    pvm_idx=pvm_keys[i // self.shot_batch_size], bitstring_outcome=raw_bitstring
-                )
-            )
-
-        return Counter(povm_outcomes)
+        # Extract the bitstrings for the specified location
+        if loc is not None:
+            bit_array_data = bit_array[loc]
+            pvm_keys = povm_metadata.pvm_keys[loc]
+        else:
+            bit_array_data = bit_array
+            pvm_keys = povm_metadata.pvm_keys
+    
+        # Convert BitArray to actual bitstring data
+        # bit_array_data.array has shape (..., num_shots, num_bits)
+        # We need to flatten to iterate over individual shots
+        array = bit_array_data.array
+        original_shape = array.shape[:-2]  # All dimensions except the last two (shots, bits)
+        num_shots = array.shape[-2]
+        num_bits = array.shape[-1]
+    
+        # Reshape to (total_outcomes, num_bits)
+        flat_array = array.reshape(-1, num_bits)
+        flat_pvm_keys = pvm_keys.reshape(-1, self.n_qubit)
+    
+        # Count POVM outcomes
+        outcome_counter = Counter()
+    
+        for shot_idx in range(flat_array.shape[0]):
+            # Convert the bit array to a bitstring
+            bitstring = ''.join(str(bit) for bit in flat_array[shot_idx])
+            # Get the PVM indices for this shot
+            pvm_idx = flat_pvm_keys[shot_idx]
+            # Convert to POVM outcome label
+            outcome_label = self._get_outcome_label(pvm_idx, bitstring)
+            # Count this outcome
+            outcome_counter[outcome_label] += 1
+    
+        return outcome_counter
 
     def _get_pvm_bindings_array(self, pvm_idx: np.ndarray) -> BindingsArray:
         """Return the concrete parameter values associated to a PVM label.
