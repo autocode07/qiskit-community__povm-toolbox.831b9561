@@ -267,44 +267,11 @@ class RandomizedProjectiveMeasurements(POVMImplementation[RPMMetadata]):
         data_bin = data_bin_cls(**{self.classical_register_name: bit_array})
         return data_bin
 
-    def _counter(
-        self,
-        bit_array: BitArray,
-        povm_metadata: RPMMetadata,
-        loc: int | tuple[int, ...] | None = None,
-    ) -> Counter:
+    def _counter(self, bit_array: BitArray, povm_metadata: RPMMetadata, loc: (
+        int | tuple[int, ...] | None)=None) ->Counter:
         """TODO."""
-        # povm_metadata.pvm_keys.shape is (*pv.shape, num_batches, n_qubit)
-        # loc is assumed to have a length of at most pv.ndim = len(pv.shape)
-
-        try:
-            pvm_keys = povm_metadata.pvm_keys if loc is None else povm_metadata.pvm_keys[loc]
-        except KeyError as exc:
-            raise KeyError(
-                "The metadata of povm sampler result associated with a "
-                "RandomizedPMs POVM should specify a list of pvm keys, "
-                "but none were found."
-            ) from exc
-        if pvm_keys.shape != (bit_array.num_shots // self.shot_batch_size, self.n_qubit):
-            raise ValueError(
-                "Either the shape of the `BitArray` is not compatible with the"
-                " shape of the PVM keys stored in the metadata, or the `loc`"
-                " argument is not valid."
-            )
-
-        # TODO : improve performance. Currently we loop over all shots and get the
-        # outcome label each time. There's probably a way to group equivalent outcomes
-        # earlier or do it in a smarter way.
-
-        povm_outcomes = []
-        for i, raw_bitstring in enumerate(bit_array.get_bitstrings(loc)):
-            povm_outcomes.append(
-                self._get_outcome_label(
-                    pvm_idx=pvm_keys[i // self.shot_batch_size], bitstring_outcome=raw_bitstring
-                )
-            )
-
-        return Counter(povm_outcomes)
+        """TODO: Implement this function"""
+        pass
 
     def _get_pvm_bindings_array(self, pvm_idx: np.ndarray) -> BindingsArray:
         """Return the concrete parameter values associated to a PVM label.
